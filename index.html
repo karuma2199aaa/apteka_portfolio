@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>АптекаПро — Информационная система</title>
+  <!-- Подключаем внешние стили -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ==========================================
+       ОБЁРТКА ВСЕГО ПРИЛОЖЕНИЯ
+       Использует CSS Grid: sidebar слева, контент справа
+       ========================================== -->
+  <div class="app-wrapper">
+
+    <!-- ==========================================
+         БОКОВАЯ ПАНЕЛЬ (SIDEBAR)
+         position: fixed — не прокручивается вместе со страницей
+         ========================================== -->
+    <aside class="sidebar" id="sidebar">
+
+      <!-- Логотип / заголовок аптеки -->
+      <div class="sidebar-brand">
+        <span class="brand-icon">⚕</span>
+        <div>
+          <div class="brand-name">АптекаПро</div>
+          <div class="brand-sub">Система управления</div>
+        </div>
+      </div>
+
+      <!-- Разделитель -->
+      <div class="sidebar-divider"></div>
+
+      <!-- ==========================================
+           НАВИГАЦИОННОЕ МЕНЮ
+           Каждый <li> с атрибутом data-page="..."
+           используется JS для переключения страниц
+           ========================================== -->
+      <nav class="sidebar-nav">
+        <ul class="nav-list">
+
+          <!-- Пункт «Дашборд» — главная страница -->
+          <li class="nav-item active" data-page="dashboard" id="nav-dashboard">
+            <span class="nav-icon">▦</span>
+            <span class="nav-label">Дашборд</span>
+          </li>
+
+          <!-- Пункт «Касса» — продажи -->
+          <li class="nav-item" data-page="cashier" id="nav-cashier">
+            <span class="nav-icon">⊞</span>
+            <span class="nav-label">Касса</span>
+          </li>
+
+          <!-- Пункт «Склад» — инвентаризация -->
+          <li class="nav-item" data-page="warehouse" id="nav-warehouse">
+            <span class="nav-icon">▤</span>
+            <span class="nav-label">Склад</span>
+          </li>
+
+        </ul>
+      </nav>
+
+      <!-- Блок пользователя внизу сайдбара -->
+      <div class="sidebar-footer">
+        <div class="user-avatar">ФА</div>
+        <div class="user-info">
+          <div class="user-name">Фармацевт</div>
+          <div class="user-role">Смена №3</div>
+        </div>
+      </div>
+
+    </aside>
+    <!-- КОНЕЦ САЙДБАРА -->
+
+    <!-- ==========================================
+         ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ
+         Занимает всё пространство справа от сайдбара
+         ========================================== -->
+    <main class="main-content" id="main-content">
+
+      <!-- Верхняя шапка рабочей области -->
+      <header class="topbar">
+        <!-- Заголовок текущей страницы — меняется через JS -->
+        <h1 class="page-title" id="page-title">Дашборд</h1>
+        <!-- Текущая дата и время — обновляется через JS -->
+        <div class="topbar-meta" id="topbar-date"></div>
+      </header>
+
+      <!-- ==========================================
+           СТРАНИЦА 1: ДАШБОРД (id="page-dashboard")
+           Показывается по умолчанию
+           ========================================== -->
+      <section class="page active" id="page-dashboard">
+
+        <!-- Сетка карточек статистики -->
+        <div class="stats-grid">
+
+          <!-- Карточка: Выручка за день -->
+          <div class="stat-card">
+            <div class="stat-card-icon accent">₽</div>
+            <div class="stat-card-body">
+              <div class="stat-value" id="stat-revenue">0</div>
+              <div class="stat-label">Выручка за день</div>
+            </div>
+          </div>
+
+          <!-- Карточка: Продано товаров -->
+          <div class="stat-card">
+            <div class="stat-card-icon blue">⊡</div>
+            <div class="stat-card-body">
+              <div class="stat-value" id="stat-sold">0</div>
+              <div class="stat-label">Продано единиц</div>
+            </div>
+          </div>
+
+          <!-- Карточка: Чеков выбито -->
+          <div class="stat-card">
+            <div class="stat-card-icon orange">≡</div>
+            <div class="stat-card-body">
+              <div class="stat-value" id="stat-receipts">0</div>
+              <div class="stat-label">Чеков выбито</div>
+            </div>
+          </div>
+
+          <!-- Карточка: Заканчиваются на складе -->
+          <div class="stat-card">
+            <div class="stat-card-icon red">!</div>
+            <div class="stat-card-body">
+              <div class="stat-value" id="stat-low">0</div>
+              <div class="stat-label">Заканчиваются (< 10 шт.)</div>
+            </div>
+          </div>
+
+        </div>
+        <!-- КОНЕЦ СЕТКИ КАРТОЧЕК -->
+
+        <!-- Блок последних операций -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Последние продажи</span>
+          </div>
+          <div class="panel-body">
+            <!-- Таблица последних продаж — заполняется через JS -->
+            <table class="data-table" id="recent-sales-table">
+              <thead>
+                <tr>
+                  <th>Время</th>
+                  <th>Препарат</th>
+                  <th>Кол-во</th>
+                  <th>Сумма</th>
+                </tr>
+              </thead>
+              <tbody id="recent-sales-body">
+                <!-- JS вставит строки сюда -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+      <!-- КОНЕЦ СТРАНИЦЫ ДАШБОРД -->
+
+      <!-- ==========================================
+           СТРАНИЦА 2: КАССА (id="page-cashier")
+           Скрыта по умолчанию (нет класса active)
+           ========================================== -->
+      <section class="page" id="page-cashier">
+
+        <!-- Двухколоночная компоновка: поиск слева, корзина справа -->
+        <div class="cashier-layout">
+
+          <!-- Левая колонка: поиск товаров -->
+          <div class="cashier-search-panel panel">
+            <div class="panel-header">
+              <span class="panel-title">Поиск препарата</span>
+            </div>
+            <div class="panel-body">
+
+              <!-- Поле поиска -->
+              <div class="search-box">
+                <span class="search-icon">⌕</span>
+                <input
+                  type="text"
+                  id="drug-search-input"
+                  class="search-input"
+                  placeholder="Введите название препарата..."
+                  autocomplete="off"
+                />
+              </div>
+
+              <!-- Список результатов поиска — заполняется JS -->
+              <ul class="search-results" id="search-results">
+                <!-- JS вставит найденные препараты сюда -->
+              </ul>
+
+            </div>
+          </div>
+
+          <!-- Правая колонка: корзина и оплата -->
+          <div class="cashier-cart-panel panel">
+            <div class="panel-header">
+              <span class="panel-title">Корзина</span>
+              <!-- Кнопка очистки корзины -->
+              <button class="btn btn-ghost btn-sm" id="clear-cart-btn">Очистить</button>
+            </div>
+            <div class="panel-body">
+
+              <!-- Таблица товаров в корзине -->
+              <table class="data-table cart-table">
+                <thead>
+                  <tr>
+                    <th>Препарат</th>
+                    <th>Цена</th>
+                    <th>Кол-во</th>
+                    <th>Сумма</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <!-- Тело таблицы корзины — заполняется JS -->
+                <tbody id="cart-body">
+                  <!-- JS вставит строки корзины сюда -->
+                </tbody>
+              </table>
+
+              <!-- Сообщение о пустой корзине -->
+              <div class="empty-cart-msg" id="empty-cart-msg">
+                Корзина пуста. Найдите и добавьте препараты.
+              </div>
+
+              <!-- Итоговая секция -->
+              <div class="cart-total-section">
+                <div class="cart-total-row">
+                  <span>Итого:</span>
+                  <!-- Итоговая сумма — обновляется JS -->
+                  <span class="cart-total-amount" id="cart-total">0.00 ₽</span>
+                </div>
+                <!-- Большая кнопка пробития чека -->
+                <button class="btn btn-primary btn-block" id="checkout-btn">
+                  Пробить чек
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+        <!-- КОНЕЦ ДВУХКОЛОНОЧНОЙ КОМПОНОВКИ -->
+
+      </section>
+      <!-- КОНЕЦ СТРАНИЦЫ КАССА -->
+
+      <!-- ==========================================
+           СТРАНИЦА 3: СКЛАД (id="page-warehouse")
+           Скрыта по умолчанию (нет класса active)
+           ========================================== -->
+      <section class="page" id="page-warehouse">
+
+        <!-- Шапка секции склада с кнопкой добавления -->
+        <div class="section-header">
+          <div>
+            <div class="section-title">Инвентаризация склада</div>
+            <div class="section-sub">Управление остатками медикаментов</div>
+          </div>
+          <!-- Кнопка открытия модального окна добавления препарата -->
+          <button class="btn btn-primary" id="add-drug-btn">
+            + Добавить препарат
+          </button>
+        </div>
+
+        <!-- Панель с таблицей склада -->
+        <div class="panel">
+          <div class="panel-body">
+            <!-- Таблица медикаментов на складе -->
+            <table class="data-table warehouse-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Название</th>
+                  <th>Категория</th>
+                  <th>Остаток (шт.)</th>
+                  <th>Цена (₽)</th>
+                  <th>Срок годности</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <!-- Тело таблицы склада — заполняется JS из массива данных -->
+              <tbody id="warehouse-body">
+                <!-- JS вставит строки из массива inventory сюда -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+      <!-- КОНЕЦ СТРАНИЦЫ СКЛАД -->
+
+    </main>
+    <!-- КОНЕЦ ОСНОВНОЙ РАБОЧЕЙ ОБЛАСТИ -->
+
+  </div>
+  <!-- КОНЕЦ ОБЁРТКИ ПРИЛОЖЕНИЯ -->
+
+  <!-- ==========================================
+       МОДАЛЬНОЕ ОКНО ДОБАВЛЕНИЯ ПРЕПАРАТА
+       Находится вне основного потока — управляется JS
+       ========================================== -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="add-drug-modal">
+
+      <!-- Шапка модального окна -->
+      <div class="modal-header">
+        <span class="modal-title">Добавить препарат</span>
+        <!-- Кнопка закрытия модального окна -->
+        <button class="modal-close" id="modal-close-btn">✕</button>
+      </div>
+
+      <!-- Тело модального окна с формой -->
+      <div class="modal-body">
+
+        <!-- Поле: Название препарата -->
+        <div class="form-group">
+          <label class="form-label">Название препарата</label>
+          <input type="text" class="form-input" id="modal-name" placeholder="например: Амоксициллин" />
+        </div>
+
+        <!-- Поле: Категория -->
+        <div class="form-group">
+          <label class="form-label">Категория</label>
+          <input type="text" class="form-input" id="modal-category" placeholder="например: Антибиотик" />
+        </div>
+
+        <!-- Два поля в ряд: Остаток и Цена -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Остаток (шт.)</label>
+            <input type="number" class="form-input" id="modal-stock" placeholder="0" min="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Цена (₽)</label>
+            <input type="number" class="form-input" id="modal-price" placeholder="0.00" min="0" step="0.01" />
+          </div>
+        </div>
+
+        <!-- Поле: Срок годности -->
+        <div class="form-group">
+          <label class="form-label">Срок годности</label>
+          <input type="date" class="form-input" id="modal-expiry" />
+        </div>
+
+      </div>
+
+      <!-- Кнопки действий модального окна -->
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="modal-cancel-btn">Отмена</button>
+        <button class="btn btn-primary" id="modal-save-btn">Сохранить</button>
+      </div>
+
+    </div>
+  </div>
+  <!-- КОНЕЦ МОДАЛЬНОГО ОКНА -->
+
+  <!-- ==========================================
+       УВЕДОМЛЕНИЕ (TOAST)
+       Всплывает внизу экрана при действиях
+       ========================================== -->
+  <div class="toast" id="toast">
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- Подключаем JavaScript в самом конце тела документа -->
+  <script src="script.js"></script>
+
+</body>
+</html>

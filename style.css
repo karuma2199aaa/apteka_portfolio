@@ -1,0 +1,877 @@
+/* ===========================================
+   style.css — АптекаПро: Информационная система
+   Автор: Senior Frontend Developer
+   =========================================== */
+
+/* ===========================================
+   СЕКЦИЯ 1: ПЕРЕМЕННЫЕ CSS (ДИЗАЙН-ТОКЕНЫ)
+   Здесь централизованно хранятся все цвета и размеры.
+   Чтобы сменить акцентный цвет — измените --color-accent.
+   =========================================== */
+:root {
+  /* --- Акцентный (зелёный) цвет --- */
+  --color-accent:       #059669; /* Основной зелёный — кнопки, активные элементы */
+  --color-accent-dark:  #047857; /* Тёмный зелёный — hover на кнопках */
+  --color-accent-light: #d1fae5; /* Светлый зелёный — фон активного пункта меню */
+  --color-accent-muted: #6ee7b7; /* Мягкий зелёный — вспомогательные акценты */
+
+  /* --- Нейтральная палитра --- */
+  --color-bg:           #f0f2f5; /* Фон основного контента */
+  --color-surface:      #ffffff; /* Белый — фон карточек, панелей */
+  --color-sidebar:      #0f172a; /* Тёмно-синий — фон сайдбара */
+  --color-sidebar-text: #94a3b8; /* Серый — текст в сайдбаре */
+  --color-border:       #e2e8f0; /* Граница панелей и таблиц */
+  --color-text:         #1e293b; /* Основной тёмный текст */
+  --color-text-muted:   #64748b; /* Второстепенный серый текст */
+
+  /* --- Семантические цвета --- */
+  --color-danger:       #ef4444; /* Красный — критически мало на складе */
+  --color-warning:      #f97316; /* Оранжевый — предупреждения */
+  --color-info:         #3b82f6; /* Синий — информационные акценты */
+
+  /* --- Типографика --- */
+  --font-sans:  'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:  'Courier New', Courier, monospace;
+
+  /* --- Размеры и отступы --- */
+  --sidebar-width:  260px;  /* Ширина сайдбара */
+  --topbar-height:  70px;   /* Высота верхней шапки */
+  --radius-sm:      6px;    /* Маленькое скругление */
+  --radius-md:      10px;   /* Среднее скругление — карточки, панели */
+  --radius-lg:      16px;   /* Большое скругление */
+  --shadow-sm:      0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md:      0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* ===========================================
+   СЕКЦИЯ 2: СБРОС И БАЗОВЫЕ СТИЛИ
+   Убираем браузерные отступы по умолчанию
+   =========================================== */
+*, *::before, *::after {
+  box-sizing: border-box; /* Включаем padding и border в ширину элемента */
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  line-height: 1.5;
+}
+
+/* Убираем стандартное оформление списков */
+ul, ol { list-style: none; }
+
+/* Кнопки наследуют шрифт от родителя */
+button { font-family: inherit; cursor: pointer; }
+
+/* ===========================================
+   СЕКЦИЯ 3: ОСНОВНАЯ КОМПОНОВКА (LAYOUT)
+   Используем CSS Grid: sidebar слева, контент справа.
+   grid-template-columns — два столбца:
+     1) фиксированная ширина сайдбара
+     2) 1fr — оставшееся пространство
+   =========================================== */
+.app-wrapper {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  min-height: 100vh; /* Занимает минимум всю высоту экрана */
+}
+
+/* ===========================================
+   СЕКЦИЯ 4: САЙДБАР
+   position: fixed — прибит к левому краю экрана
+   и не прокручивается вместе с контентом
+   =========================================== */
+.sidebar {
+  position: fixed;         /* Зафиксирован на месте при скролле */
+  top: 0;
+  left: 0;
+  width: var(--sidebar-width);
+  height: 100vh;           /* На всю высоту экрана */
+  background-color: var(--color-sidebar);
+  display: flex;
+  flex-direction: column;  /* Дочерние блоки идут сверху вниз */
+  overflow: hidden;        /* Скрываем всё, что вылезает за края */
+  z-index: 100;            /* Сайдбар поверх остального содержимого */
+}
+
+/* Блок с логотипом и названием аптеки */
+.sidebar-brand {
+  display: flex;
+  align-items: center;     /* Вертикальное выравнивание по центру */
+  gap: 12px;               /* Промежуток между иконкой и текстом */
+  padding: 24px 20px;
+}
+
+/* Иконка бренда (медицинский крест ⚕) */
+.brand-icon {
+  font-size: 28px;
+  color: var(--color-accent-muted);
+  line-height: 1;
+}
+
+/* Название аптеки */
+.brand-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+/* Подзаголовок под названием */
+.brand-sub {
+  font-size: 11px;
+  color: var(--color-sidebar-text);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Горизонтальный разделитель в сайдбаре */
+.sidebar-divider {
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.08);
+  margin: 0 20px 8px;
+}
+
+/* Навигационная область — занимает всё свободное вертикальное пространство */
+.sidebar-nav {
+  flex: 1;   /* flex: 1 растягивает элемент, заполняя оставшееся место */
+  padding: 8px 12px;
+  overflow-y: auto; /* Прокрутка если пунктов слишком много */
+}
+
+/* Один пункт навигации */
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  color: var(--color-sidebar-text);
+  cursor: pointer;
+  margin-bottom: 2px;
+}
+
+/* Hover-эффект для неактивного пункта меню */
+.nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+}
+
+/* Активный пункт меню (класс active добавляется JS) */
+.nav-item.active {
+  background-color: var(--color-accent);
+  color: #ffffff;
+}
+
+/* Hover для активного пункта */
+.nav-item.active:hover {
+  background-color: var(--color-accent-dark);
+}
+
+/* Иконка пункта меню */
+.nav-icon {
+  font-size: 16px;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0; /* Иконка не сжимается при узком сайдбаре */
+}
+
+/* Текст пункта меню */
+.nav-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Нижний блок сайдбара: информация о пользователе */
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Аватар пользователя — круглый, с инициалами */
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;          /* Делаем круглым */
+  background-color: var(--color-accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.user-role {
+  font-size: 11px;
+  color: var(--color-sidebar-text);
+}
+
+/* ===========================================
+   СЕКЦИЯ 5: ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ
+   Сдвинута вправо на ширину сайдбара через CSS Grid.
+   Не нужен margin-left — Grid делает это автоматически.
+   =========================================== */
+.main-content {
+  grid-column: 2;          /* Занимает второй столбец Grid-раскладки */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===========================================
+   СЕКЦИЯ 6: ВЕРХНЯЯ ШАПКА (TOPBAR)
+   Прилипает к верху при прокрутке (position: sticky)
+   =========================================== */
+.topbar {
+  position: sticky;        /* Прилипает к верху, когда доходит до него */
+  top: 0;
+  height: var(--topbar-height);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* Заголовок слева, дата справа */
+  padding: 0 28px;
+  z-index: 50;            /* Поверх контента при прокрутке */
+  box-shadow: var(--shadow-sm);
+}
+
+/* Заголовок текущей страницы */
+.page-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* Дата и время в шапке */
+.topbar-meta {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+}
+
+/* ===========================================
+   СЕКЦИЯ 7: СТРАНИЦЫ (ПЕРЕКЛЮЧЕНИЕ КОНТЕНТА)
+   Все страницы скрыты по умолчанию (display: none).
+   JS добавляет класс active — страница показывается.
+   =========================================== */
+.page {
+  display: none;     /* Скрываем все страницы по умолчанию */
+  padding: 28px;
+  flex: 1;
+}
+
+/* Активная страница становится видимой */
+.page.active {
+  display: block;
+}
+
+/* ===========================================
+   СЕКЦИЯ 8: КАРТОЧКИ СТАТИСТИКИ (ДАШБОРД)
+   CSS Grid — адаптивная сетка карточек:
+   repeat(auto-fit, minmax(220px, 1fr))
+   — браузер сам решает сколько карточек в ряд
+   =========================================== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+/* Одна карточка статистики */
+.stat-card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
+}
+
+/* Hover-эффект карточки: лёгкое поднятие тени */
+.stat-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Иконка-кружок карточки */
+.stat-card-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Варианты цвета иконок карточек */
+.stat-card-icon.accent  { background-color: var(--color-accent-light); color: var(--color-accent); }
+.stat-card-icon.blue    { background-color: #dbeafe; color: var(--color-info); }
+.stat-card-icon.orange  { background-color: #ffedd5; color: var(--color-warning); }
+.stat-card-icon.red     { background-color: #fee2e2; color: var(--color-danger); }
+
+/* Числовое значение в карточке */
+.stat-value {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--color-text);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+/* Подпись под числом */
+.stat-label {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ===========================================
+   СЕКЦИЯ 9: ПАНЕЛИ (PANEL)
+   Базовый контейнер для любого контента:
+   таблиц, форм, результатов поиска
+   =========================================== */
+.panel {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;        /* Дочерние элементы не вылезают за скруглённые углы */
+}
+
+/* Шапка панели */
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Заголовок панели */
+.panel-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Тело панели */
+.panel-body {
+  padding: 0;
+}
+
+/* ===========================================
+   СЕКЦИЯ 10: ТАБЛИЦЫ ДАННЫХ
+   Используем border-collapse: collapse —
+   убирает двойные границы между ячейками
+   =========================================== */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Заголовки таблицы */
+.data-table thead th {
+  text-align: left;
+  padding: 12px 18px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background-color: #f8fafc;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;     /* Заголовки не переносятся на новую строку */
+}
+
+/* Ячейки тела таблицы */
+.data-table tbody td {
+  padding: 13px 18px;
+  border-bottom: 1px solid #f1f5f9;
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+/* Hover-эффект строки таблицы */
+.data-table tbody tr:hover td {
+  background-color: #f0fdf4;  /* Лёгкий зелёный фон при наведении */
+  cursor: default;
+}
+
+/* Последняя строка без нижней границы */
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Стиль для текста "мало на складе" — применяется JS */
+.low-stock {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+/* Бейдж категории (для таблицы склада) */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  background-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+/* ===========================================
+   СЕКЦИЯ 11: КНОПКИ
+   Базовый стиль .btn применяется ко всем кнопкам.
+   Модификаторы (.btn-primary, .btn-ghost) задают вид.
+   =========================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Основная (зелёная) кнопка — для главных действий */
+.btn-primary {
+  background-color: var(--color-accent); /* Меняй здесь цвет основной кнопки */
+  color: #ffffff;
+}
+
+/* Hover для основной кнопки */
+.btn-primary:hover {
+  background-color: var(--color-accent-dark);
+}
+
+/* Вторичная (ghost) кнопка — прозрачный фон, граница */
+.btn-ghost {
+  background-color: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+}
+
+/* Hover для ghost-кнопки */
+.btn-ghost:hover {
+  background-color: #f1f5f9;
+  color: var(--color-text);
+}
+
+/* Маленький размер кнопки */
+.btn-sm {
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+/* Кнопка на всю ширину родителя */
+.btn-block {
+  width: 100%;
+  padding: 14px;
+  font-size: 15px;
+  border-radius: var(--radius-md);
+  letter-spacing: 0.02em;
+}
+
+/* Кнопка удаления в корзине */
+.btn-remove {
+  background: none;
+  border: none;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+}
+
+/* Hover для кнопки удаления */
+.btn-remove:hover {
+  background-color: #fee2e2;
+  color: var(--color-danger);
+}
+
+/* ===========================================
+   СЕКЦИЯ 12: СТРАНИЦА КАССЫ
+   Двухколоночная раскладка через CSS Grid
+   =========================================== */
+.cashier-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr; /* Поиск уже, корзина шире */
+  gap: 20px;
+  align-items: start; /* Панели выровнены по верху, не растянуты */
+}
+
+/* ===========================================
+   СЕКЦИЯ 13: ПОИСК ПРЕПАРАТОВ
+   =========================================== */
+.search-box {
+  position: relative; /* Нужно для позиционирования иконки внутри */
+  margin-bottom: 12px;
+}
+
+/* Иконка лупы — позиционирована абсолютно внутри search-box */
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%); /* Точное вертикальное центрирование */
+  color: var(--color-text-muted);
+  font-size: 18px;
+  pointer-events: none; /* Клики «проходят» сквозь иконку к input */
+}
+
+/* Поле ввода поиска */
+.search-input {
+  width: 100%;
+  padding: 10px 12px 10px 40px; /* Левый отступ под иконку лупы */
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--color-text);
+  background-color: #f8fafc;
+  outline: none;
+}
+
+/* Стиль поля в фокусе */
+.search-input:focus {
+  border-color: var(--color-accent);
+  background-color: #fff;
+}
+
+/* Список результатов поиска */
+.search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 360px;
+  overflow-y: auto;  /* Прокрутка если результатов много */
+}
+
+/* Один результат поиска */
+.search-result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+/* Hover для результата поиска */
+.search-result-item:hover {
+  background-color: var(--color-accent-light);
+  border-color: var(--color-accent-muted);
+}
+
+/* Название препарата в результате */
+.result-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+/* Мета-информация (цена, остаток) в результате */
+.result-meta {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+/* Цена в результате */
+.result-price {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--color-accent);
+}
+
+/* ===========================================
+   СЕКЦИЯ 14: КОРЗИНА
+   =========================================== */
+/* Пустая корзина — скрыта по умолчанию, JS показывает */
+.empty-cart-msg {
+  text-align: center;
+  color: var(--color-text-muted);
+  padding: 30px 20px;
+  font-size: 13px;
+  display: none;  /* JS управляет видимостью */
+}
+
+/* Блок итоговой суммы */
+.cart-total-section {
+  padding: 16px 18px;
+  border-top: 2px solid var(--color-border);
+  background-color: #f8fafc;
+}
+
+/* Строка с подписью «Итого» и суммой */
+.cart-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* Итоговая сумма */
+.cart-total-amount {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--color-accent);
+}
+
+/* Управление количеством в корзине */
+.qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Кнопки «+» и «-» изменения количества */
+.qty-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background-color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+}
+
+/* Hover для кнопок +/- */
+.qty-btn:hover {
+  background-color: var(--color-accent-light);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Отображение числа количества */
+.qty-value {
+  font-weight: 700;
+  min-width: 24px;
+  text-align: center;
+}
+
+/* ===========================================
+   СЕКЦИЯ 15: ШАПКА СЕКЦИИ (WAREHOUSE)
+   =========================================== */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.section-sub {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+/* ===========================================
+   СЕКЦИЯ 16: МОДАЛЬНОЕ ОКНО
+   Полупрозрачная подложка закрывает фон.
+   display: none → JS показывает при открытии
+   =========================================== */
+.modal-overlay {
+  display: none;               /* Скрыто по умолчанию */
+  position: fixed;             /* Перекрывает весь экран */
+  inset: 0;                    /* Аналог top:0; right:0; bottom:0; left:0 */
+  background-color: rgba(15, 23, 42, 0.5); /* Тёмная полупрозрачная подложка */
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Когда JS добавит класс active — подложка использует flex для центрирования */
+.modal-overlay.active {
+  display: flex;
+}
+
+/* Само модальное окно */
+.modal {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 460px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* Шапка модального окна */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Кнопка закрытия модального окна (X) */
+.modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--color-text-muted);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Hover для кнопки закрытия */
+.modal-close:hover {
+  background-color: #fee2e2;
+  color: var(--color-danger);
+}
+
+/* Тело модального окна */
+.modal-body {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Группа поля формы: label + input */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Подпись поля */
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Поле ввода */
+.form-input {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--color-text);
+  outline: none;
+}
+
+/* Фокус на поле ввода */
+.form-input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1); /* Лёгкое зелёное свечение */
+}
+
+/* Ряд из двух полей формы */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* Два поля равной ширины */
+  gap: 14px;
+}
+
+/* Подвал модального окна с кнопками */
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;  /* Кнопки прижаты к правому краю */
+  gap: 10px;
+  padding: 16px 22px;
+  border-top: 1px solid var(--color-border);
+  background-color: #f8fafc;
+}
+
+/* ===========================================
+   СЕКЦИЯ 17: TOAST-УВЕДОМЛЕНИЕ
+   Появляется внизу экрана через JS
+   =========================================== */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%); /* Горизонтальное центрирование */
+  background-color: var(--color-text);
+  color: #ffffff;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 300;
+  opacity: 0;              /* Прозрачен по умолчанию */
+  pointer-events: none;    /* Не блокирует клики когда невидим */
+}
+
+/* Класс visible добавляется JS для показа уведомления */
+.toast.visible {
+  opacity: 1;
+}
+
+/* ===========================================
+   СЕКЦИЯ 18: ВСПОМОГАТЕЛЬНЫЕ УТИЛИТЫ
+   =========================================== */
+/* Текст ID в таблице */
+.id-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-muted);
+  background-color: #f1f5f9;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+/* Пустое состояние таблицы */
+.table-empty {
+  text-align: center;
+  padding: 40px;
+  color: var(--color-text-muted);
+}
